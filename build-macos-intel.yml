@@ -1,0 +1,38 @@
+name: Build macOS Intel Executable
+
+on:
+  # 支持手动点击触发，避免每次 push 都消耗额度
+  workflow_dispatch: 
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    # ⚠️ 核心：macos-13 是 GitHub 目前唯一免费的 Intel (x86_64) macOS Runner
+    # macos-14/15 均为 Apple Silicon (ARM64)，切勿选错
+    runs-on: macos-13 
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13' # 根据你的实际 Python 版本修改
+
+      - name: Install Dependencies & PyInstaller
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build Executable
+        run: |
+          pyinstaller --onefile --console your_script.py # 替换为你的入口文件名
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-intel-app
+          path: dist/your_script # 替换为打包后的文件名
+          retention-days: 7 # 产物保留7天，过期自动删除
